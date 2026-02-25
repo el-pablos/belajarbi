@@ -1,7 +1,7 @@
 # Dokumentasi Perubahan Upload Limit Moodle
 
 ## 📋 Ringkasan
-Moodle telah berhasil dikonfigurasi untuk mendukung upload file hingga **20MB**.
+Moodle telah berhasil dikonfigurasi untuk mendukung upload file hingga **50MB**.
 
 ## ✅ Perubahan yang Dilakukan
 
@@ -18,8 +18,8 @@ max_execution_time = 30
 memory_limit = 256M
 
 # AFTER
-upload_max_filesize = 20M
-post_max_size = 25M
+upload_max_filesize = 50M
+post_max_size = 55M
 max_execution_time = 300
 memory_limit = 256M
 ```
@@ -36,8 +36,8 @@ post_max_size = 8M
 max_execution_time = 30
 
 # AFTER
-upload_max_filesize = 20M
-post_max_size = 25M
+upload_max_filesize = 50M
+post_max_size = 55M
 max_execution_time = 300
 ```
 
@@ -45,7 +45,7 @@ max_execution_time = 300
 
 **File:** `/etc/nginx/sites-available/belajarbi.tams.codes`
 
-**Status:** Sudah dikonfigurasi dengan `client_max_body_size 64M` (lebih dari cukup untuk 20MB)
+**Status:** Sudah dikonfigurasi dengan `client_max_body_size 64M` (lebih dari cukup untuk 50MB)
 
 **Tidak perlu perubahan.**
 
@@ -59,14 +59,15 @@ max_execution_time = 300
 
 ### PHP Settings (Verified)
 ```
-upload_max_filesize: 20M (20,971,520 bytes)
-post_max_size: 25M (26,214,400 bytes)
+upload_max_filesize: 50M (52,428,800 bytes)
+post_max_size: 55M (57,671,680 bytes)
 max_execution_time: 300 seconds
 memory_limit: unlimited (-1)
 ```
 
 ### Moodle Dropdown Options (Verified)
 Dropdown "Maximum uploaded file size" sekarang menampilkan:
+- ✅ 50 MB
 - ✅ 20 MB
 - ✅ 10 MB
 - ✅ 5 MB
@@ -84,7 +85,7 @@ Dropdown "Maximum uploaded file size" sekarang menampilkan:
 1. Login sebagai Administrator
 2. Navigasi ke: **Site administration → Security → Site policies**
 3. Cari pengaturan **"Maximum uploaded file size"**
-4. Pilih **20MB** dari dropdown
+4. Pilih **50MB** dari dropdown
 5. Klik **"Save changes"**
 
 ### B. Mengatur Course Upload Limit
@@ -92,7 +93,7 @@ Dropdown "Maximum uploaded file size" sekarang menampilkan:
 1. Masuk ke course yang ingin diubah
 2. Klik **Settings → Edit settings**
 3. Cari **"Maximum upload size"**
-4. Pilih **20MB** (atau ukuran lain yang diinginkan)
+4. Pilih **50MB** (atau ukuran lain yang diinginkan)
 5. Klik **"Save and display"**
 
 ### C. Mengatur Activity Upload Limit (Assignment, Forum, dll)
@@ -100,7 +101,7 @@ Dropdown "Maximum uploaded file size" sekarang menampilkan:
 1. Buka activity yang ingin diubah
 2. Klik **Settings** atau **Edit settings**
 3. Cari **"Maximum submission size"** atau **"Maximum attachment size"**
-4. Pilih **20MB** (atau ukuran lain yang diinginkan)
+4. Pilih **50MB** (atau ukuran lain yang diinginkan)
 5. Klik **"Save changes"**
 
 ## 🔍 Troubleshooting
@@ -176,11 +177,11 @@ Dropdown "Maximum uploaded file size" sekarang menampilkan:
    - Simpan backup ini untuk rollback jika diperlukan
 
 2. **Hierarki Upload Limits:**
-   - PHP settings (20MB) → Site maxbytes → Course maxbytes → Activity maxbytes
+   - PHP settings (50MB) → Site maxbytes → Course maxbytes → Activity maxbytes
    - Sistem akan mengambil nilai **terkecil** dari semua lapisan
 
 3. **Post Max Size:**
-   - `post_max_size` (25M) harus lebih besar dari `upload_max_filesize` (20M)
+   - `post_max_size` (55M) harus lebih besar dari `upload_max_filesize` (50M)
    - Ini untuk mengakomodasi overhead HTTP POST request
 
 4. **Nginx Client Max Body Size:**
@@ -220,5 +221,17 @@ Jika mengalami masalah, cek:
 **Versi Moodle:** 4.5.6+ (Build: 20250926)  
 **PHP Version:** 8.2.29  
 **Web Server:** Nginx  
-**Status:** ✅ BERHASIL - Dropdown menampilkan hingga 20MB
+**Status:** ✅ BERHASIL - Dropdown menampilkan hingga 50MB
+
+### 5. Perubahan Kode Moodle (Hardcoded Limits)
+
+**File yang diubah:**
+
+| File | Perubahan | Sebelum | Sesudah |
+|------|-----------|---------|---------|
+| `mod/data/preset/imagegallery/preset.xml` | Image gallery max picture size | 2097152 (2MB) | 52428800 (50MB) |
+| `mod/forum/settings.php` | Default forum max attachment | 512000 (500KB) | 52428800 (50MB) |
+| `badges/classes/form/badge.php` | Badge image upload max | 262144 (256KB) | 52428800 (50MB) |
+| `mod/workshop/db/install.xml` | Workshop submission attachment | 100000 (~97KB) | 52428800 (50MB) |
+| `mod/workshop/db/install.xml` | Workshop feedback attachment | 100000 (~97KB) | 52428800 (50MB) |
 

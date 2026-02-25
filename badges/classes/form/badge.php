@@ -73,7 +73,7 @@ class badge extends moodleform {
         $mform->addRule('description', null, 'required');
 
         $str = $action == 'new' ? get_string('badgeimage', 'badges') : get_string('newimage', 'badges');
-        $imageoptions = ['maxbytes' => 262144, 'accepted_types' => ['optimised_image']];
+        $imageoptions = ['maxbytes' => 52428800, 'accepted_types' => ['optimised_image']];
         $mform->addElement('filepicker', 'image', $str, null, $imageoptions);
 
         if ($action == 'new') {
