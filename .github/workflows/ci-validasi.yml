@@ -1,0 +1,60 @@
+name: CI Validasi Dasar
+
+on:
+  push:
+    branches:
+      - dev-tama
+      - main
+  pull_request:
+    branches:
+      - dev-tama
+      - main
+
+jobs:
+  validasi-script:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validasi sintaks shell script
+        run: |
+          set -euo pipefail
+          bash -n ops/reset_all_passwords.sh
+          bash -n ops/verify_login_matrix.sh
+
+      - name: Validasi sintaks PHP
+        run: |
+          set -euo pipefail
+          git ls-files '*.php' | xargs -r -n 1 -P 4 php -l >/tmp/php-lint.log
+          echo "Semua file PHP yang ter-track lolos php -l"
+
+      - name: Install dependency validasi YAML
+        run: |
+          set -euo pipefail
+          python3 -m pip install --quiet pyyaml
+
+      - name: Cek file workflow YAML ter-parse
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import pathlib, yaml
+          for f in pathlib.Path('.github/workflows').glob('*.yml'):
+              with f.open('r', encoding='utf-8') as fh:
+              yaml.safe_load(fh)
+          print('Semua workflow YAML valid')
+          PY
+
+      - name: Validasi README utama
+        run: |
+          set -euo pipefail
+          test -f README.md
+          words="$(wc -w < README.md)"
+          test "$words" -ge 2000
+          test -f docs/screenshots/01-beranda.png
+          test -f docs/screenshots/02-login.png
+          test -f docs/screenshots/03-dashboard-admin.png
+          test -f docs/screenshots/04-daftar-kursus.png
+          test -f docs/screenshots/05-profil.png
+          test -f docs/screenshots/06-kalender.png
+          echo "README valid dengan ${words} kata dan screenshot lengkap"

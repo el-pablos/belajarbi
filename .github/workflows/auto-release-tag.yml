@@ -1,0 +1,48 @@
+name: Auto Release Tag
+
+on:
+  push:
+    branches:
+      - dev-tama
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  tag-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Build release metadata
+        id: meta
+        run: |
+          set -euo pipefail
+          shortsha="${GITHUB_SHA::7}"
+          timestamp="$(date -u +'%Y.%m.%d-%H%M%S')"
+          tag="v${timestamp}-${GITHUB_RUN_NUMBER}-${shortsha}"
+          echo "tag=${tag}" >> "$GITHUB_OUTPUT"
+          echo "release_name=rilis otomatis ${tag}" >> "$GITHUB_OUTPUT"
+
+      - name: Create and push tag
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "${{ steps.meta.outputs.tag }}" -m "${{ steps.meta.outputs.release_name }}"
+          git push origin "${{ steps.meta.outputs.tag }}"
+
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: ${{ steps.meta.outputs.release_name }}
+          body: |
+            Rilis otomatis dari commit ${{ github.sha }} di branch ${{ github.ref_name }}.
+            Workflow ini bikin tag version + release terbaru setiap ada push.
+          make_latest: true
+          generate_release_notes: true
